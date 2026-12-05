@@ -20,3 +20,17 @@ coverage
 
 # context
 CONTEXT.md
+
+# --- secrets: never commit ---
+.env
+.env.*
+!.env.example
+.npmrc
+*.pem
+*.key
+.netrc
+
+# --- AI / agent tooling: local runtime state ---
+# Everything here is machine-local. OpenSpec regenerates per-tool skills
+# with `openspec init` / `openspec update`; do not commit generated skills.
+.opencode/*

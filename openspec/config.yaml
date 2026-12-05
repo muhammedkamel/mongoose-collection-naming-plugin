@@ -1,0 +1,56 @@
+schema: spec-driven
+
+# Injected into every artifact, apply, and archive. Keep this short: it lands in
+# the agent's context on every run. Facts an agent can read from the code or
+# AGENTS.md do not belong here.
+context: |
+  This is a public, semver-managed npm library. Every exported symbol, default,
+  and option is a compatibility contract. State the semver impact of a change
+  (patch / minor / major) and call out breaking changes explicitly.
+
+  The plugin changes global Mongoose behavior through `mongoose.pluralize()`.
+  Any design must address application order, repeated application, and
+  interaction with schemas that set an explicit `collection` name.
+
+  Prefer zero new runtime dependencies. If one is unavoidable, justify it over
+  extending the existing code and record its license and size impact.
+
+  Release tooling owns versions and CHANGELOG.md. Never add version bumps or
+  changelog entries to a change.
+
+rules:
+  proposal:
+    - "Include a `Semver impact:` line (patch, minor, or major) with one sentence of justification."
+    - "List the public API symbols added, changed, or removed."
+    - "State what is explicitly out of scope."
+    - "Use flat capability paths such as `collection-naming` or `name-conversion`; do not introduce a domain level."
+
+  specs:
+    - "Describe externally observable behavior: the collection name Mongoose registers for a given model name, convention, and options. Do not name internal functions."
+    - "Include scenarios for default behavior, an explicit schema `collection` override, and empty or unusual model names."
+    - "For an existing capability, use MODIFIED with the full requirement block and keep its existing scenarios."
+
+  design:
+    - "Include a Compatibility section: what existing users observe differently and the migration path, noting that renaming existing MongoDB collections is a manual, data-affecting step."
+    - "For global-state changes, document application order and repeated-application behavior."
+    - "For a new dependency, compare it against extending the existing code and state license and size impact."
+
+  tasks:
+    - "Give every task an explicit verification (a vitest command, `npm run lint`, or observable behavior). Never tick a task whose verification fails."
+    - "Put tests and README/TSDoc updates in the same group as the behavior they cover; do not defer them to a final group."
+    - "Use `npm test -- <test file>` for narrow runs and `npm run verify` for the final integration check."
+    - "Do not add version bumps, CHANGELOG edits, or git commit/push steps."
+
+operations:
+  apply:
+    guidance:
+      - "Work one task at a time and run that task's verification before marking it complete."
+      - "Run `npm run lint:fix` after edits; never hand-format or reformat unrelated lines."
+      - "Never edit `dist/`; rebuild with `npm run build` when the built artifact matters."
+      - "Leave git commits, tags, and pushes to the maintainer."
+  archive:
+    guidance:
+      - "Before archiving, run `npm run verify` and `openspec validate --all --strict`; both must pass."
+      - "Confirm README.md and TSDoc describe the shipped behavior."
+      - "Summarize the semver impact and any migration step for existing collections."
+      - "Archive only with maintainer approval."
