@@ -20,13 +20,16 @@ npm ci                 # install exactly from the lockfile
 npm test               # source unit + integration tests
 npm run test:dist      # smoke tests against the built dist/
 npm run build          # rimraf dist && rollup -c
+npm run typecheck      # tsc --noEmit; run npm run build first, test/dist imports dist/
 npm run lint           # eslint + prettier checks (no writes)
 npm run lint:fix       # apply lint/format fixes
 npm run format         # prettier --write lib/ test/
-npm run verify         # full gate: lint + tests + build + dist tests + CJS smoke + npm pack dry-run
+npm run verify         # full gate: lint + tests + build + type check + dist tests + CJS smoke + npm pack dry-run
 ```
 
-`npm run verify` is the definition of done. CI runs it on Node 22 and 24.
+`npm run verify` is the definition of done. CI runs lint once, then
+`npm run verify:build` on every combination of Node.js 22, 24, and 26 with the
+latest Mongoose 6, 7, 8, and 9.
 
 ## Layout
 
@@ -34,7 +37,8 @@ npm run verify         # full gate: lint + tests + build + dist tests + CJS smok
   `NamingConvention`, plugin wiring.
 - `lib/string.util.ts` — pure case-conversion helpers, re-exported from the entry.
 - `test/unit/` — pure-function tests (no Mongoose).
-- `test/integration/` — plugin behavior against `mongodb-memory-server`.
+- `test/integration/` — plugin behavior on Mongoose; uses `mongodb-memory-server`
+  where a database is needed.
 - `test/dist/` — imports the built `dist/` artifacts directly.
 - `dist/` — **generated**. Never edit by hand; it is rebuilt by `npm run build`.
 - `openspec/` — spec-driven-development artifacts (see below).

@@ -49,7 +49,7 @@ pnpm add mongoose-collection-naming-plugin
 
 ## Quick Start
 
-> **💡 Tip**: Apply this plugin **once** at application startup, before defining any models.
+> **💡 Tip**: Register this plugin globally at application startup, before defining any models.
 
 ### TypeScript
 
@@ -158,7 +158,7 @@ mongoose.plugin(MongooseCollectionNamingPlugin, {
 
 ## Usage
 
-> **⚠️ Important**: This plugin is designed for **global use only**. It should be applied once at application startup, not per-schema.
+> **⚠️ Important**: Registering this plugin **globally** at application startup is recommended. You can also [register it on connections](#registering-on-connections), within limits. Do not register it per-schema.
 
 ### Correct Usage (Global Plugin)
 
@@ -181,7 +181,7 @@ const Comment = mongoose.model('Comment', commentSchema); // → comments
 
 ### ❌ Incorrect Usage
 
-**Do NOT apply the plugin per-schema with different conventions:**
+**Do NOT apply the plugin per-schema:**
 
 ```typescript
 // ❌ WRONG - Don't do this!
@@ -193,7 +193,7 @@ productSchema.plugin(MongooseCollectionNamingPlugin, {
   namingConvention: NamingConvention.SnakeCase,
 });
 
-// This will cause issues - the last applied convention affects ALL models globally
+// This will cause issues - the last applied convention affects every model defined after it
 ```
 
 ## API Reference
@@ -315,6 +315,35 @@ async function connectDB() {
 }
 ```
 
+### Registering on Connections
+
+If you can't register the plugin globally, register it on each connection before defining its models:
+
+```typescript
+import mongoose from 'mongoose';
+import { MongooseCollectionNamingPlugin, NamingConvention } from 'mongoose-collection-naming-plugin';
+
+const options = { namingConvention: NamingConvention.SnakeCase };
+
+const blogDB = mongoose.createConnection('mongodb://localhost:27017/blog');
+const shopDB = mongoose.createConnection('mongodb://localhost:27017/shop');
+
+// Use the same convention on every connection
+blogDB.plugin(MongooseCollectionNamingPlugin, options);
+shopDB.plugin(MongooseCollectionNamingPlugin, options);
+
+const BlogPost = blogDB.model('BlogPost', blogPostSchema); // → blog_posts
+const OrderItem = shopDB.model('OrderItem', orderItemSchema); // → order_items
+```
+
+This is supported within these limits:
+
+- **One convention**: Every connection that registers the plugin must use the same convention.
+- **Not combined with global registration**: Register the plugin globally or on connections, not both.
+- **Connections without the plugin**: The naming setting is shared by the whole Mongoose instance, so models defined on connections that don't register the plugin may also use the convention.
+- **Schemas already used without the plugin**: A schema already used on a connection without the plugin may miss the convention. Pass `schema.clone()` to avoid this.
+- **Default Mongoose instance only**: Registering on a separate instance (`new mongoose.Mongoose()`), or on one of its connections, changes names on the default instance instead.
+
 ### Real-World Application Structure
 
 ```typescript
@@ -360,12 +389,12 @@ export const BlogPost = mongoose.model('BlogPost', blogPostSchema);
 
 ### ⚠️ Global Behavior
 
-**This plugin is designed for global use only.**
+**Global registration is recommended.** [Registering on connections](#registering-on-connections) is supported within limits.
 
-1. **Apply Once at Startup**: The plugin should be applied **only once** at application startup, before defining any models:
+1. **Register at Startup**: Register the plugin globally at application startup, before defining any models:
 
    ```typescript
-   // ✅ CORRECT - Apply once globally at startup
+   // ✅ CORRECT - Register globally at startup
    import mongoose from 'mongoose';
    import { MongooseCollectionNamingPlugin, NamingConvention } from 'mongoose-collection-naming-plugin';
 
@@ -388,10 +417,10 @@ export const BlogPost = mongoose.model('BlogPost', blogPostSchema);
    mongoose.plugin(MongooseCollectionNamingPlugin, {
      namingConvention: NamingConvention.SnakeCase, // This overwrites the first one!
    });
-   // ALL models will now use snake_case, not just new ones
+   // Models defined from now on with new schemas use snake_case, but earlier models keep their camelCase names
    ```
 
-3. **Per-Schema Usage Not Supported**: Do not apply this plugin to individual schemas with different conventions, as it affects the global Mongoose configuration.
+3. **Per-Schema Usage Not Supported**: Do not apply this plugin to individual schemas, as it affects the global Mongoose configuration. Register it globally or on connections instead.
 
 ### 📚 Pluralization
 
@@ -466,7 +495,7 @@ mongoose.plugin(MongooseCollectionNamingPlugin); // Too late!
 
 **Problem**: Trying to use different conventions for different models doesn't work.
 
-**Solution**: This is by design. The plugin is **global only** and supports a single naming convention per application. Choose one convention and apply it once at startup:
+**Solution**: This is by design. The plugin supports a single naming convention per application, whether you register it globally (recommended) or on connections. Choose one convention and register it at startup:
 
 ```typescript
 // ✅ Correct - one convention for entire app
@@ -487,8 +516,8 @@ const specialSchema = new mongoose.Schema(
 
 ## 📋 Requirements
 
-- Node.js >= 22.x (CI verifies Node.js 22 and 24 LTS)
-- Mongoose >= 6.x
+- Node.js >= 22.x (CI tests Node.js 22, 24, and 26)
+- Mongoose >= 6.x (CI tests the latest Mongoose 6, 7, 8, and 9)
 
 ## 🔄 Module System Support
 

@@ -77,7 +77,8 @@ function convertCollectionName(options?: {
  * A Mongoose plugin that automatically converts and standardizes MongoDB collection names
  * according to your preferred naming convention.
  *
- * This plugin should be applied globally at application startup, before defining any models.
+ * Register this plugin at application startup, before defining any models. Global
+ * registration is recommended.
  * It handles pluralization and case conversion, ensuring consistency across your entire
  * application's database schema.
  *
@@ -109,7 +110,15 @@ function convertCollectionName(options?: {
  * ```
  *
  * @remarks
- * - This plugin is designed for global use only. Apply it once at startup.
+ * - Global registration is recommended. Registering on connections is supported when they
+ *   all use the same convention. Do not combine global and connection registration.
+ * - The naming setting is shared, so models on connections that do not register the plugin
+ *   may also use the convention.
+ * - A schema already used on a connection without the plugin may miss the convention. Pass
+ *   `schema.clone()` to avoid this.
+ * - Only the default Mongoose instance is supported. Registering on a separate one
+ *   (`new mongoose.Mongoose()`) changes names on the default instance instead.
+ * - Registering on individual schemas is not supported.
  * - The entire application must use the same naming convention.
  * - If you explicitly set a collection name in your schema options, this plugin will not override it.
  * - The plugin uses the `pluralize` library for automatic pluralization of collection names.
