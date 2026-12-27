@@ -41,7 +41,6 @@ export default {
     'body-max-line-length': [1, 'never'],
     'references-empty': [1, 'never'],
     'scope-empty': [1, 'never'],
-    'signed-off-by': [2, 'always'],
   },
   /*
    * Array of functions that return true if commitlint should ignore the given message.

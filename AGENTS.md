@@ -119,8 +119,7 @@ forever.
 - Commit messages follow Conventional Commits and are linted by commitlint.
   Allowed types: `build`, `change`, `chore`, `ci`, `deprecate`, `docs`, `feat`,
   `fix`, `perf`, `refactor`, `remove`, `revert`, `security`, `style`, `test`.
-  A scope, body, footer, and `Signed-off-by` trailer are required
-  (`git commit -s`).
+  A scope, body, and footer are required.
 - Do not hand-edit `CHANGELOG.md` or version numbers; release-please owns them.
 - Update `README.md` when public behavior or usage changes.
 
