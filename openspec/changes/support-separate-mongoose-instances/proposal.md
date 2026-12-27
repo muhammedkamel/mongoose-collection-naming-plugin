@@ -57,6 +57,6 @@ behaves as before.
 option. No symbol is added or removed.
 
 **Out of scope:** detecting the instance automatically; different conventions on
-connections of one instance; per-schema registration; sharing one already used schema
-between instances; guaranteed support for separately installed copies of Mongoose;
-tooling to rename MongoDB collections.
+connections of one instance; enforcing one convention per database; per-schema
+registration; sharing one already used schema between instances; guaranteed support for
+separately installed copies of Mongoose; tooling to rename MongoDB collections.

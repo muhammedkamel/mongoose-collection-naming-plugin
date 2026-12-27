@@ -14,7 +14,7 @@
 
 ## Description
 
-A Mongoose plugin that automatically converts and standardizes MongoDB collection names according to your preferred naming convention. It handles pluralization and case conversion, ensuring consistency across your entire application's database schema.
+A Mongoose plugin that automatically converts and standardizes MongoDB collection names according to your preferred naming convention. It handles pluralization and case conversion, ensuring consistent collection names across the models of a Mongoose instance.
 
 **Features:**
 
@@ -24,7 +24,7 @@ A Mongoose plugin that automatically converts and standardizes MongoDB collectio
 - 🌍 Global configuration for consistent naming across all models
 - 📘 Full TypeScript support with type definitions
 - ⚡ Zero configuration - works out of the box with sensible defaults
-- 🔒 Simple and predictable - one convention for entire application
+- 🔒 Simple and predictable - one convention per Mongoose instance, shared by its connections
 - 🔄 Dual module support - works with both CommonJS and ES modules
 
 ## Installation
@@ -162,7 +162,7 @@ mongoose.plugin(MongooseCollectionNamingPlugin, {
 
 ### Correct Usage (Global Plugin)
 
-Apply the plugin globally to affect all schemas in your application:
+Apply the plugin globally to affect the models of a Mongoose instance, here the default one:
 
 ```typescript
 import mongoose from 'mongoose';
@@ -205,7 +205,13 @@ The main plugin function.
 **Type Signature:**
 
 ```typescript
-function MongooseCollectionNamingPlugin(schema: mongoose.Schema, options?: { namingConvention?: NamingConvention }): void;
+function MongooseCollectionNamingPlugin(
+  schema: mongoose.Schema,
+  options?: {
+    namingConvention?: NamingConvention;
+    mongoose?: Pick<mongoose.Mongoose, 'pluralize'> | undefined;
+  },
+): void;
 ```
 
 **Parameters:**
@@ -213,6 +219,7 @@ function MongooseCollectionNamingPlugin(schema: mongoose.Schema, options?: { nam
 - `schema` (mongoose.Schema) - The Mongoose schema to apply the plugin to
 - `options` (Object, optional) - Configuration options
   - `namingConvention` (NamingConvention, optional) - The naming convention to use. Defaults to `NamingConvention.CamelCase`
+  - `mongoose` (`Pick<mongoose.Mongoose, 'pluralize'>`, optional) - The Mongoose instance the convention applies to. Defaults to the default instance. Pass the instance the plugin is registered on; this is required for [any other instance](#separate-mongoose-instances)
 
 ### `NamingConvention` Enum
 
@@ -328,7 +335,7 @@ const options = { namingConvention: NamingConvention.SnakeCase };
 const blogDB = mongoose.createConnection('mongodb://localhost:27017/blog');
 const shopDB = mongoose.createConnection('mongodb://localhost:27017/shop');
 
-// Use the same convention on every connection
+// Connections of one instance must use the same convention
 blogDB.plugin(MongooseCollectionNamingPlugin, options);
 shopDB.plugin(MongooseCollectionNamingPlugin, options);
 
@@ -338,11 +345,57 @@ const OrderItem = shopDB.model('OrderItem', orderItemSchema); // → order_items
 
 This is supported within these limits:
 
-- **One convention**: Every connection that registers the plugin must use the same convention.
-- **Not combined with global registration**: Register the plugin globally or on connections, not both.
+- **One convention per instance**: The connections of one Mongoose instance share one convention, so those that register the plugin must use the same one.
+- **Not combined with global registration**: On one instance, register the plugin globally or on its connections, not both.
 - **Connections without the plugin**: The naming setting is shared by the whole Mongoose instance, so models defined on connections that don't register the plugin may also use the convention.
 - **Schemas already used without the plugin**: A schema already used on a connection without the plugin may miss the convention. Pass `schema.clone()` to avoid this.
-- **Default Mongoose instance only**: Registering on a separate instance (`new mongoose.Mongoose()`), or on one of its connections, changes names on the default instance instead.
+- **Separate instances**: On a connection of a separate instance, pass that instance as the `mongoose` option. See [Separate Mongoose instances](#separate-mongoose-instances).
+
+### Separate Mongoose instances
+
+The plugin changes the default Mongoose instance unless you pass another one as the `mongoose` option. The option is required for any instance other than the default, and must be the instance you register the plugin on:
+
+```typescript
+import mongoose from 'mongoose';
+import { MongooseCollectionNamingPlugin, NamingConvention } from 'mongoose-collection-naming-plugin';
+
+const blog = new mongoose.Mongoose();
+
+blog.plugin(MongooseCollectionNamingPlugin, {
+  namingConvention: NamingConvention.KebabCase,
+  mongoose: blog,
+});
+
+const BlogPost = blog.model('BlogPost', blogPostSchema); // → blog-posts
+```
+
+To register on a connection of a separate instance, pass the instance that owns the connection, not the connection itself:
+
+```typescript
+import mongoose from 'mongoose';
+import { MongooseCollectionNamingPlugin, NamingConvention } from 'mongoose-collection-naming-plugin';
+
+const shop = new mongoose.Mongoose();
+const shopDB = shop.createConnection('mongodb://localhost:27017/shop');
+
+shopDB.plugin(MongooseCollectionNamingPlugin, {
+  namingConvention: NamingConvention.SnakeCase,
+  mongoose: shop,
+});
+
+const OrderItem = shopDB.model('OrderItem', orderItemSchema); // → order_items
+```
+
+Keep these in mind:
+
+- **One schema per instance**: Each instance needs its own schema, or a clone (`schema.clone()`) made before the schema is first used. A schema already used on another instance may miss the convention.
+- **Invalid values**: A `mongoose` value without a `pluralize` function, such as a connection or `null`, throws a `TypeError` when a model is defined from a schema that has not been used yet. Fix the option rather than catching the error: when the plugin is registered on an instance, defining the model again from the same schema does not throw, and the model gets Mongoose's own collection name.
+
+> **⚠️ Warning**: A misspelled option name, such as `mongose`, is not detected and changes the default instance instead.
+
+Use one convention per database. If several instances or connections use the same database, give them the same convention. The plugin does not check this.
+
+For each database that needs a different convention, use a separate instance.
 
 ### Real-World Application Structure
 
@@ -405,7 +458,7 @@ export const BlogPost = mongoose.model('BlogPost', blogPostSchema);
    // Then define all your models - they automatically use snake_case
    ```
 
-2. **Single Convention Per Application**: The entire application must use the same naming convention. Mixed conventions are not supported:
+2. **Single Convention Per Instance**: Each Mongoose instance uses one naming convention, shared by its connections. Mixed conventions on one instance are not supported:
 
    ```typescript
    // ❌ WRONG - Don't apply multiple times with different conventions!
@@ -420,7 +473,7 @@ export const BlogPost = mongoose.model('BlogPost', blogPostSchema);
    // Models defined from now on with new schemas use snake_case, but earlier models keep their camelCase names
    ```
 
-3. **Per-Schema Usage Not Supported**: Do not apply this plugin to individual schemas, as it affects the global Mongoose configuration. Register it globally or on connections instead.
+3. **Per-Schema Usage Not Supported**: Do not apply this plugin to individual schemas, as it changes the configuration of the selected Mongoose instance. Register it globally or on connections instead.
 
 ### 📚 Pluralization
 
@@ -473,6 +526,47 @@ async function migrateCollections() {
 }
 ```
 
+### Upgrading: adding the `mongoose` option to a separate instance
+
+This applies if your application already registers the plugin on a separate Mongoose instance without the `mongoose` option. In that setup the convention goes to the default instance, so adding the option changes collection names on **both** instances. For the model `BlogPost` with kebab-case:
+
+| Models on             | Without the option | With the option                                         |
+| --------------------- | ------------------ | ------------------------------------------------------- |
+| The separate instance | `blogposts`        | `blog-posts`                                            |
+| The default instance  | `blog-posts`       | `blogposts`, unless the plugin is also registered there |
+
+Your application then reads and writes different collections, which may be empty. Before adding the option, either rename your MongoDB collections (a manual step that affects data), or keep the current names by setting `collection` on the affected schemas of both instances:
+
+```typescript
+import mongoose from 'mongoose';
+import { MongooseCollectionNamingPlugin, NamingConvention } from 'mongoose-collection-naming-plugin';
+
+const blog = new mongoose.Mongoose();
+
+blog.plugin(MongooseCollectionNamingPlugin, {
+  namingConvention: NamingConvention.KebabCase,
+  mongoose: blog,
+});
+
+// Separate instance: keep the name it had without the option
+const separateSchema = new mongoose.Schema({ title: String }, { collection: 'blogposts' });
+const BlogPost = blog.model('BlogPost', separateSchema); // → blogposts
+
+// Default instance: keep the name it had without the option
+const defaultSchema = new mongoose.Schema({ title: String }, { collection: 'blog-posts' });
+const DefaultBlogPost = mongoose.model('BlogPost', defaultSchema); // → blog-posts
+```
+
+To keep the convention for the other models of the default instance, also register the plugin there:
+
+```typescript
+mongoose.plugin(MongooseCollectionNamingPlugin, {
+  namingConvention: NamingConvention.KebabCase,
+});
+```
+
+Without the option, the default instance changes only after a model has been defined on the separate instance. Default instance models defined before that have Mongoose's own names, so check the names in your database. Registering the plugin on the default instance changes those names too, so set `collection` on those schemas to keep them.
+
 ## 🔧 Troubleshooting
 
 ### Collections not being renamed
@@ -495,16 +589,16 @@ mongoose.plugin(MongooseCollectionNamingPlugin); // Too late!
 
 **Problem**: Trying to use different conventions for different models doesn't work.
 
-**Solution**: This is by design. The plugin supports a single naming convention per application, whether you register it globally (recommended) or on connections. Choose one convention and register it at startup:
+**Solution**: This is by design. The plugin supports a single naming convention per Mongoose instance, shared by its connections, whether you register it globally (recommended) or on connections. Choose one convention and register it at startup:
 
 ```typescript
-// ✅ Correct - one convention for entire app
+// ✅ Correct - one convention for the instance
 mongoose.plugin(MongooseCollectionNamingPlugin, {
   namingConvention: NamingConvention.SnakeCase,
 });
 ```
 
-If you need different conventions for different models, you must explicitly set collection names:
+If another database needs a different convention, use a [separate Mongoose instance](#separate-mongoose-instances). For individual models that need different naming, set the collection name explicitly:
 
 ```typescript
 // For models that need different naming

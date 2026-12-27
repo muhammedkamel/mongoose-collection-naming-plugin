@@ -303,4 +303,76 @@ describe('MongooseCollectionNamingPlugin', () => {
       expect(collectionNames).not.toContain('blogPosts');
     });
   });
+
+  describe('Default Instance When None Is Selected', () => {
+    const schemaOptions = { autoCreate: false, autoIndex: false };
+
+    it('should use the default instance when no instance is given', () => {
+      mongoose.plugin(MongooseCollectionNamingPlugin, {
+        namingConvention: NamingConvention.KebabCase,
+      });
+
+      const BlogPost = mongoose.model(
+        'BlogPost',
+        new mongoose.Schema({ title: String }, schemaOptions),
+      );
+
+      expect(BlogPost.collection.name).toBe('blog-posts');
+    });
+
+    it('should use the default instance when the instance is undefined', () => {
+      // Global plugins cannot be removed, so an earlier kebab-case registration
+      // would hide a failure. This one replaces it.
+      mongoose.plugin(MongooseCollectionNamingPlugin, {
+        namingConvention: NamingConvention.SnakeCase,
+      });
+      mongoose.plugin(MongooseCollectionNamingPlugin, {
+        namingConvention: NamingConvention.KebabCase,
+        mongoose: undefined,
+      });
+
+      const BlogPost = mongoose.model(
+        'BlogPost',
+        new mongoose.Schema({ title: String }, schemaOptions),
+      );
+
+      expect(BlogPost.collection.name).toBe('blog-posts');
+    });
+  });
+
+  describe('Selected Instance', () => {
+    // Mongoose 6 and 7 throw for an empty name only on an open connection, so
+    // both connections stay unopened.
+    function defineEmptyModel(connection: mongoose.Connection): string {
+      const schema = new mongoose.Schema(
+        { title: String },
+        { autoCreate: false, autoIndex: false },
+      );
+
+      try {
+        return `collection: ${connection.model('', schema).collection.name}`;
+      } catch (error) {
+        return `error: ${String(error)}`;
+      }
+    }
+
+    it('should treat an empty model name as the default instance does', async () => {
+      const instance = new mongoose.Mongoose();
+
+      mongoose.plugin(MongooseCollectionNamingPlugin);
+      instance.plugin(MongooseCollectionNamingPlugin, { mongoose: instance });
+
+      const defaultConnection = mongoose.createConnection();
+      const separateConnection = instance.createConnection();
+
+      expect(defineEmptyModel(separateConnection)).toBe(
+        defineEmptyModel(defaultConnection),
+      );
+
+      await Promise.all([
+        defaultConnection.close(),
+        separateConnection.close(),
+      ]);
+    });
+  });
 });

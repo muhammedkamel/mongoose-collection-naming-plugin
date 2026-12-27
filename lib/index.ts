@@ -78,16 +78,20 @@ function convertCollectionName(options?: {
  * according to your preferred naming convention.
  *
  * Register this plugin at application startup, before defining any models. Global
- * registration is recommended.
- * It handles pluralization and case conversion, ensuring consistency across your entire
- * application's database schema.
+ * registration, on a Mongoose instance, is recommended.
+ * It handles pluralization and case conversion, ensuring consistent collection names
+ * across the models of a Mongoose instance.
  *
  * @param schema - The Mongoose schema instance. This parameter is required by Mongoose's
- *                 plugin signature but is not directly used by this plugin as it operates
- *                 at the global Mongoose level.
+ *                 plugin signature but is not directly used by this plugin, which changes
+ *                 the naming setting of a Mongoose instance.
  * @param options - Configuration options for the plugin.
  * @param options.namingConvention - The naming convention to use for all collection names.
  *                                    Defaults to CamelCase if not specified.
+ * @param options.mongoose - The Mongoose instance the convention applies to. Defaults to
+ *                            the default instance. It must be the instance the plugin is
+ *                            registered on (or the instance of that connection), and is
+ *                            required for any instance other than the default.
  *
  * @example
  * ```typescript
@@ -109,17 +113,37 @@ function convertCollectionName(options?: {
  * // Collection name will be: "blog_posts"
  * ```
  *
+ * @example
+ * ```typescript
+ * // Apply to a separate Mongoose instance
+ * const instance = new mongoose.Mongoose();
+ *
+ * instance.plugin(MongooseCollectionNamingPlugin, {
+ *   namingConvention: NamingConvention.KebabCase,
+ *   mongoose: instance,
+ * });
+ *
+ * const BlogPost = instance.model('BlogPost', blogPostSchema);
+ * // Collection name will be: "blog-posts"
+ * ```
+ *
  * @remarks
- * - Global registration is recommended. Registering on connections is supported when they
- *   all use the same convention. Do not combine global and connection registration.
- * - The naming setting is shared, so models on connections that do not register the plugin
- *   may also use the convention.
+ * - Global registration is recommended. Registering on connections is supported when the
+ *   connections of one instance all use the same convention. Do not combine global and
+ *   connection registration on one instance.
+ * - Each Mongoose instance uses one naming convention, shared by its connections. Models on
+ *   connections of that instance that do not register the plugin may also use it.
+ * - Use one convention per database. If several instances or connections use the same
+ *   database, give them the same convention. The plugin does not check this.
+ * - For each database that needs a different convention, use a separate instance.
+ * - A `mongoose` value without a `pluralize` function, such as a connection or `null`,
+ *   throws a `TypeError` when a model is defined from a schema that has not been used yet.
+ * - A misspelled option name (such as `mongose`) is not detected, and the default instance
+ *   changes instead.
  * - A schema already used on a connection without the plugin may miss the convention. Pass
  *   `schema.clone()` to avoid this.
- * - Only the default Mongoose instance is supported. Registering on a separate one
- *   (`new mongoose.Mongoose()`) changes names on the default instance instead.
+ * - Each instance needs its own schema, or a clone made before the schema is first used.
  * - Registering on individual schemas is not supported.
- * - The entire application must use the same naming convention.
  * - If you explicitly set a collection name in your schema options, this plugin will not override it.
  * - The plugin uses the `pluralize` library for automatic pluralization of collection names.
  *
@@ -127,7 +151,19 @@ function convertCollectionName(options?: {
  */
 export function MongooseCollectionNamingPlugin(
   schema: mongoose.Schema,
-  options?: { namingConvention?: NamingConvention },
+  options?: {
+    namingConvention?: NamingConvention;
+    mongoose?: Pick<mongoose.Mongoose, 'pluralize'> | undefined;
+  },
 ): void {
-  mongoose.pluralize(convertCollectionName(options));
+  // Not `??`: `null` is an invalid value, not an omitted one.
+  const { mongoose: target = mongoose } = options ?? {};
+
+  if (typeof target?.pluralize !== 'function') {
+    throw new TypeError(
+      'MongooseCollectionNamingPlugin: the `mongoose` option must be a Mongoose instance with a `pluralize` function.',
+    );
+  }
+
+  target.pluralize(convertCollectionName(options));
 }
