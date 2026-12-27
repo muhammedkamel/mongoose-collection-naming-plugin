@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.1.1](https://github.com/muhammedkamel/mongoose-collection-naming-plugin/compare/v2.1.0...v2.1.1) (2026-12-27)
+
+
+### 🧹 Chores
+
+* **deps-dev:** bump the dev-dependencies group across 1 directory with 17 updates ([#123](https://github.com/muhammedkamel/mongoose-collection-naming-plugin/issues/123)) ([06a21c9](https://github.com/muhammedkamel/mongoose-collection-naming-plugin/commit/06a21c9df925de722beb4125e949a4b95d812356))
+* **openspec:** archive support-separate-mongoose-instances ([#129](https://github.com/muhammedkamel/mongoose-collection-naming-plugin/issues/129)) ([c4ffc14](https://github.com/muhammedkamel/mongoose-collection-naming-plugin/commit/c4ffc148f11f31d3463753edd69c010ea73983e4))
+
 ## [2.1.0](https://github.com/muhammedkamel/mongoose-collection-naming-plugin/compare/v2.0.1...v2.1.0) (2026-12-27)
 
 
