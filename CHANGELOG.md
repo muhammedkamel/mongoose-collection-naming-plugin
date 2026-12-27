@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.0](https://github.com/muhammedkamel/mongoose-collection-naming-plugin/compare/v2.0.1...v2.1.0) (2026-12-27)
+
+
+### ✨ Features
+
+* **plugin:** support separate mongoose instances ([#126](https://github.com/muhammedkamel/mongoose-collection-naming-plugin/issues/126)) ([dbc62aa](https://github.com/muhammedkamel/mongoose-collection-naming-plugin/commit/dbc62aad503623991438a378bb5cf2eac7a32ae9))
+
 ## [2.0.1](https://github.com/muhammedkamel/mongoose-collection-naming-plugin/compare/v2.0.0...v2.0.1) (2026-12-27)
 
 
