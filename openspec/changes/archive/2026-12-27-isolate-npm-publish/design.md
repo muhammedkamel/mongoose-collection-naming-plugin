@@ -12,8 +12,8 @@ See `proposal.md` for motivation. Constraints that shape the approach:
   only deleted and recreated, and that a new publisher expires unless it publishes
   successfully within 2 days.
 - Trusted publishers created after September 3, 2026 always allow `npm stage publish`.
-  Direct `npm publish` is a separate, optional permission. The docs do not say whether it can
-  be changed on an existing publisher.
+  Direct `npm publish` is a separate, optional permission. It can be changed on an existing
+  publisher, without recreating it.
 - release-please tags the merge commit of the release pull request. If the `release` job
   fails on that commit, a later push can create the release. That run checks out the later
   commit, not the tagged one.
@@ -75,8 +75,7 @@ reviews the staged version and approves it with 2FA, on npmjs.com or with
 `npm stage approve`. This also covers what the split cannot: a changed tarball, or an edited
 `release.yml` on another branch.
 The workflow alone does not enforce this, because an edited workflow could still run
-`npm publish`. The trusted publisher therefore stops allowing direct publishing once a staged
-release has worked. Until then, staging is only a convention.
+`npm publish`. The trusted publisher therefore allows staging only.
 *Alternative:* a GitHub environment with a required reviewer. It approves a workflow run,
 not the package, so the reviewer cannot inspect what will go live.
 
@@ -150,24 +149,21 @@ Contributors see one difference: `npm run verify` builds once instead of twice.
 - [A staged version looks wrong] → Reject it with `npm stage reject`, find the cause, and
   ship the next patch version. A rejected version never goes live.
 - [Someone later adds a checkout or install to `publish`, or publishes directly] → A comment
-  in the job and a rule in `AGENTS.md` say why not. npm also rejects direct publishing once
-  it is turned off.
+  in the job and a rule in `AGENTS.md` say why not. The trusted publisher
+  does not allow direct publishing either.
 
 ## Migration Plan
 
 1. Merge this change as `ci(release)`, before the next release pull request. The `ci` type
    has no changelog section, so it does not change the proposed version.
 2. Check the run from that merge. It is valid, and `build` and `publish` are skipped.
-3. Confirm on npm that the trusted publisher allows `npm stage publish`, and that the account
-   that will approve has 2FA.
+3. On npm, turn off direct `npm publish` for the trusted publisher, and confirm that the
+   account that will approve has 2FA.
 4. Merge the release pull request and watch the run.
 5. Review the staged version and approve it with 2FA.
 6. Check the version, publisher, approver, and provenance on npm.
-7. Turn off direct `npm publish` for the trusted publisher. If npm requires a new publisher
-   for this, create it just before the next release, and approve that release promptly. The
-   docs do not say whether staging alone meets the 2-day limit.
 
 To roll back, revert the workflow change and the `AGENTS.md` rule together, because the
-restored job would break that rule. If direct publishing is already off, allow it again
-first, or the restored job cannot publish. The filename does not change, so the trusted
+restored job would break that rule. Allow direct publishing again first, or the restored
+job cannot publish. The filename does not change, so the trusted
 publisher still matches.

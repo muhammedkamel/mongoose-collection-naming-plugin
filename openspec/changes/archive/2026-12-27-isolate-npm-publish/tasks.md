@@ -20,18 +20,19 @@
 
 - Merge this as `ci(release)`, before release pull request #130 (2.1.1). That release has no library changes, so it is a low-cost first run of the new workflow.
 - Before merging #130, confirm that the `release` run from this merge passes with `build` and `publish` skipped, and that #130 still proposes 2.1.1.
-- Before merging #130, confirm on npm that the trusted publisher allows `npm stage publish`, and that the account that will approve has 2FA. Otherwise the release exists on GitHub but cannot be staged or approved.
+- Before merging #130, turn off direct `npm publish` for the trusted publisher on npm. Confirm that it allows `npm stage publish`, and that the account that will approve has 2FA. Otherwise the release exists on GitHub but cannot be staged or approved.
 - After merging #130, confirm that `build` and `publish` both pass and that the `publish` log shows no install or project script.
 - Before approving, review the staged version: its version number, its files, and that its shasum equals the one `npm pack` printed in the `build` log. Confirm that npm does not serve the version yet.
 - Approve it on npmjs.com or with `npm stage approve <stage-id>`.
 - Confirm that no npm token is stored in the repository's secrets.
 - Confirm on npm that the new version lists GitHub Actions as its publisher and the maintainer as its approver, that it has provenance, and that `npm audit signatures` passes in a project that installs it.
-- Turn off direct `npm publish` for the trusted publisher, and confirm that only staging is allowed. If npm requires a new publisher for this, create it just before the next release, and approve that release promptly.
 - Archive this change only after that release is live and direct publishing is off.
+
+All of these were done on 2026-12-27. 2.1.1 was staged by the new workflow, approved by a maintainer, and published with provenance. Its shasum matches the one in the `build` log.
 
 Not tested end to end:
 
 - A failed check skips `publish` through `needs`.
 - A rejected identity has no stored token to fall back to.
-- npm keeps a rejected version offline, and refuses direct publishing once it is turned off.
+- npm keeps a rejected version offline, and refuses direct publishing now that it is turned off.
 - A release tagged at another commit is only tested locally, through the comparison command in 2.1.

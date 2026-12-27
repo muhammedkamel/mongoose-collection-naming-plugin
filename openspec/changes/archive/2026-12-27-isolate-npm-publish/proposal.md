@@ -41,8 +41,7 @@ changing two things at once.
   the `release` job gets a `sha` output.
 - `package.json`: `verify:build` runs `npm pack --dry-run --ignore-scripts`.
 - `AGENTS.md`: one security guardrail.
-- npm: after the first staged release, the trusted publisher stops allowing direct
-  publishing.
+- npm: the trusted publisher allows staging only. Direct publishing is turned off.
 - Maintainers: each release needs a manual approval on npm.
 
 **Semver impact: patch.** Only the release workflow, a development script, and
