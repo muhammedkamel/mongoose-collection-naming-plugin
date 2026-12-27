@@ -16,6 +16,7 @@ jobs:
     outputs:
       release_created: ${{ steps.release.outputs.release_created }}
       tag_name: ${{ steps.release.outputs.tag_name }}
+      sha: ${{ steps.release.outputs.sha }}
     steps:
       - uses: googleapis/release-please-action@v5
         id: release
@@ -24,14 +25,22 @@ jobs:
           config-file: .release-please-config.json
           manifest-file: .release-please-manifest.json
 
-  publish:
+  build:
     needs: release
     if: ${{ needs.release.outputs.release_created }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      id-token: write # npm trusted publishing (OIDC)
     steps:
+      # A release can be created by a later push than the one it was tagged at.
+      - name: Check that this run is on the released commit
+        env:
+          RELEASE_SHA: ${{ needs.release.outputs.sha }}
+        run: |
+          echo "released: $RELEASE_SHA"
+          echo "running on: $GITHUB_SHA"
+          [ "$RELEASE_SHA" = "$GITHUB_SHA" ]
+
       - uses: actions/checkout@v7
 
       - name: Setup Node.js
@@ -39,7 +48,6 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false # no shared cache in release builds
-          registry-url: "https://registry.npmjs.org"
 
       - name: Install dependencies
         run: npm ci
@@ -47,5 +55,37 @@ jobs:
       - name: Verify before publish
         run: npm run verify
 
-      - name: Publish to NPM
-        run: npm publish
+      - name: Pack the verified build
+        run: npm pack --ignore-scripts # prepack would rebuild dist after the tests
+
+      - name: Upload the package
+        uses: actions/upload-artifact@v7
+        with:
+          name: npm-package
+          path: "*.tgz"
+          if-no-files-found: error
+
+  # This job can request the npm publishing identity. Do not check out the repository,
+  # install dependencies, or run project scripts here. It only stages the package: a
+  # maintainer approves it on npm with 2FA before it goes live.
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write # npm trusted publishing (OIDC)
+    steps:
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false # no shared cache in release builds
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Download the package
+        uses: actions/download-artifact@v8
+        with:
+          name: npm-package
+          path: package
+
+      - name: Stage on npm
+        run: npm stage publish ./package/*.tgz
