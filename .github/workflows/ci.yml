@@ -8,10 +8,7 @@ on:
     types:
       - opened
       - reopened
-      - edited
       - synchronize
-    paths-ignore:
-      - ".editorconfig"
   push:
     branches:
       - master
@@ -28,6 +25,9 @@ concurrency:
 jobs:
   lint:
     runs-on: ubuntu-latest
+    env:
+      # Lint does not use MongoDB, so skip the binary download in npm ci.
+      MONGOMS_DISABLE_POSTINSTALL: "1"
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -41,9 +41,11 @@ jobs:
     needs: lint
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        node-version: [22, 24]
-    name: verify (Node ${{ matrix.node-version }})
+        node-version: [22, 24, 26]
+        mongoose: [6, 7, 8, 9]
+    name: verify (Node ${{ matrix.node-version }}, Mongoose ${{ matrix.mongoose }})
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -51,4 +53,34 @@ jobs:
           node-version: ${{ matrix.node-version }}
           cache: "npm"
       - run: npm ci
+      - name: Install Mongoose ${{ matrix.mongoose }}
+        run: npm install --no-save mongoose@${{ matrix.mongoose }}
+      - name: Check the installed Mongoose major
+        env:
+          EXPECTED_MAJOR: ${{ matrix.mongoose }}
+        run: |
+          node --input-type=commonjs -e "
+            const { version } = require('mongoose');
+            const expected = process.env.EXPECTED_MAJOR;
+            console.log('Mongoose ' + version);
+            if (version.split('.')[0] !== expected) {
+              throw new Error('Expected Mongoose ' + expected + ', found ' + version);
+            }
+          "
       - run: npm run verify:build
+
+  # One result for the whole workflow, to use as the required status check.
+  ci-result:
+    needs: [lint, verify]
+    # Without always(), a failure would skip this job, and GitHub treats a skipped check as passed.
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check that lint and verify succeeded
+        env:
+          LINT_RESULT: ${{ needs.lint.result }}
+          VERIFY_RESULT: ${{ needs.verify.result }}
+        run: |
+          echo "lint: $LINT_RESULT"
+          echo "verify: $VERIFY_RESULT"
+          [ "$LINT_RESULT" = "success" ] && [ "$VERIFY_RESULT" = "success" ]

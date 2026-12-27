@@ -166,6 +166,17 @@ describe('MongooseCollectionNamingPlugin', () => {
   });
 
   describe('Mixed Input Formats', () => {
+    it('should convert model names that contain separators to camelCase by default', () => {
+      mongoose.plugin(MongooseCollectionNamingPlugin);
+
+      const UserProfile = mongoose.model(
+        'user_profile',
+        new mongoose.Schema({ bio: String }),
+      );
+
+      expect(UserProfile.collection.name).toBe('userProfiles');
+    });
+
     it('should handle various input formats correctly with snake_case', async () => {
       mongoose.plugin(MongooseCollectionNamingPlugin, {
         namingConvention: NamingConvention.SnakeCase,

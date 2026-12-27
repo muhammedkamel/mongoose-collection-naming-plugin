@@ -50,7 +50,7 @@ The peer range stays `>=6.0.0`. Nothing is dropped.
 - `package.json`: `typecheck` script, called by `verify:build`.
 - `.github/dependabot.yml`: Mongoose group.
 - `test/integration/`: one new spec file and one new test.
-- `README.md`, `AGENTS.md`, `CONTEXT.md`, and TSDoc in `lib/index.ts`.
+- `README.md`, `AGENTS.md`, and TSDoc in `lib/index.ts`.
 - `narrow-supported-version-matrix` and `support-separate-mongoose-instances` build on
   this change and must follow it.
 

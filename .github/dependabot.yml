@@ -34,9 +34,13 @@ updates:
       dependencies:
         patterns:
           - "pluralize"
-          - "mongoose"
         dependency-type: "production"
         update-types: ["patch"]
+      # No dependency-type: mongoose is a devDependency and a peer dependency.
+      mongoose:
+        patterns:
+          - "mongoose"
+        update-types: ["patch", "minor"]
     ignore:
       - dependency-name: "mongoose"
         update-types: ["version-update:semver-major"]
