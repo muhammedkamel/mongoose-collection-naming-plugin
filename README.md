@@ -124,7 +124,7 @@ mongoose.plugin(MongooseCollectionNamingPlugin, {
 - `BlogPost` → `blog_posts`
 - `UserProfile` → `user_profiles`
 - `productCategory` → `product_categories`
-- `API-Key` → `api_keys`
+- `API-Key` → `a_p_i_keys`
 
 ### 3. KebabCase
 
