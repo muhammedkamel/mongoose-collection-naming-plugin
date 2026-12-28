@@ -91,4 +91,25 @@ describe('MongooseCollectionNamingPlugin on a connection', () => {
     expect(first.model('BlogPost', schema).collection.name).toBe('blogPosts');
     expect(second.model('BlogPost', schema).collection.name).toBe('blogPosts');
   });
+
+  it('should support registration on a useDb() connection', () => {
+    const connection = createConnection();
+    const tenant = connection.useDb('tenant_a');
+    // No other test here uses snake_case, so a leftover setting can't pass this.
+    const options = { namingConvention: NamingConvention.SnakeCase };
+
+    connection.plugin(MongooseCollectionNamingPlugin, options);
+    tenant.plugin(MongooseCollectionNamingPlugin, options);
+
+    const schema = new mongoose.Schema(
+      { title: String },
+      { autoCreate: false, autoIndex: false },
+    );
+
+    // The useDb() connection goes first: it must not rely on the original one.
+    expect(tenant.model('BlogPost', schema).collection.name).toBe('blog_posts');
+    expect(connection.model('BlogPost', schema).collection.name).toBe(
+      'blog_posts',
+    );
+  });
 });

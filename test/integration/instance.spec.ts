@@ -95,6 +95,21 @@ describe('MongooseCollectionNamingPlugin on a selected instance', () => {
       expect(BlogPost.collection.name).toBe('blog-posts');
     });
 
+    it('should apply to a model on a useDb() connection of the registering instance', () => {
+      const instance = new mongoose.Mongoose();
+
+      instance.plugin(MongooseCollectionNamingPlugin, {
+        namingConvention: NamingConvention.KebabCase,
+        mongoose: instance,
+      });
+
+      const BlogPost = createConnection(instance)
+        .useDb('tenant_a')
+        .model('BlogPost', createSchema());
+
+      expect(BlogPost.collection.name).toBe('blog-posts');
+    });
+
     it('should support a schema shared by connections of the instance', () => {
       const instance = new mongoose.Mongoose();
       const first = createConnection(instance);
