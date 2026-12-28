@@ -157,6 +157,19 @@ describe('MongooseCollectionNamingPlugin on a selected instance', () => {
 
       expect(UserProfile.collection.name).toBe('userProfiles');
     });
+
+    it('should fall back to camelCase for an unknown convention', () => {
+      const instance = new mongoose.Mongoose();
+
+      instance.plugin(MongooseCollectionNamingPlugin, {
+        namingConvention: 'kebab-case',
+        mongoose: instance,
+      });
+
+      const BlogPost = instance.model('BlogPost', createSchema());
+
+      expect(BlogPost.collection.name).toBe('blogPosts');
+    });
   });
 
   describe('Separate conventions', () => {

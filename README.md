@@ -82,6 +82,17 @@ Pass it to `mongoose.plugin()` with these options, both optional:
 | `namingConvention` | `NamingConvention`                     | `NamingConvention.CamelCase` | The convention for collection names: `CamelCase`, `SnakeCase`, `KebabCase` or `PascalCase`          |
 | `mongoose`         | `Pick<mongoose.Mongoose, 'pluralize'>` | The default instance         | The Mongoose instance to change. Required for any [separate instance](#separate-mongoose-instances) |
 
+### `toCollectionName`
+
+`toCollectionName(name, namingConvention?)` returns the collection name for a model name, without registering the plugin or changing any Mongoose setting. The convention defaults to `CamelCase`. See [Naming models without the plugin](#naming-models-without-the-plugin) for usage.
+
+```typescript
+toCollectionName('BlogPost'); // → blogPosts
+toCollectionName('BlogPost', NamingConvention.SnakeCase); // → blog_posts
+```
+
+It throws a `TypeError` if the name is empty, missing or converts to an empty string, or if the convention isn't a `NamingConvention` value.
+
 ### Utility Functions
 
 The case converters are also exported. They don't pluralize, and return an empty string for empty or missing input.
@@ -174,6 +185,30 @@ Keep these in mind:
 - **One schema per instance**: Give each instance its own schema, or a `schema.clone()` made before the schema is first used. A schema already used on another instance may miss the convention.
 - **Missing or misspelled option**: If you leave out `mongoose` or misspell it, the plugin changes the default instance instead, without an error. Adding the option later can change collection names on both instances.
 - **Invalid value**: A value without a `pluralize` function, such as a connection or `null`, throws a `TypeError` when you define a model from an unused schema. Fix the option instead of catching the error: a retry with the same schema may silently use Mongoose's own name.
+
+### Naming models without the plugin
+
+The plugin changes a setting that all connections of a Mongoose instance share. A shared library that must not change the names of other models can use `toCollectionName` instead, and pass the result as the schema's `collection` option:
+
+```typescript
+import mongoose from 'mongoose';
+import { NamingConvention, toCollectionName } from 'mongoose-collection-naming-plugin';
+
+const libConnection = mongoose.createConnection('mongodb://localhost:27017/drivers');
+
+const collection = toCollectionName('DriverProfile', NamingConvention.KebabCase);
+const driverProfileSchema = new mongoose.Schema({ name: String }, { collection });
+
+const DriverProfile = libConnection.model('DriverProfile', driverProfileSchema); // → driver-profiles
+```
+
+Keep these in mind:
+
+- **Use the schema option, not the `model()` argument**: If you pass the name as the third argument of `connection.model()`, Mongoose ignores the schema's own `collection`. It also creates a new model when the name is already in use, instead of returning the existing one or throwing an `OverwriteModelError`.
+- **One schema per model name**: Models with different names that use the same schema would share its collection.
+- **Automatic naming**: If the library creates its own connections, it can register the plugin on a [separate Mongoose instance](#separate-mongoose-instances) instead. The global plugins and settings of the application don't apply there.
+
+> **⚠️ Replacing the plugin with `toCollectionName`?** Models on other connections may have been using the convention too, and go back to Mongoose's own names. For example, `AuditEntry` changes from `audit-entries` to `auditentries`, which may be an empty collection. Before you upgrade, set `collection` on those schemas to keep their current names, or rename the collections in MongoDB.
 
 ## Troubleshooting
 

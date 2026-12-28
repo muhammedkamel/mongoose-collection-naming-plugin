@@ -62,7 +62,7 @@ function getCaseConverter(namingConvention?: NamingConvention): CaseConverter {
  * @internal
  */
 function convertCollectionName(options?: {
-  namingConvention?: NamingConvention;
+  namingConvention?: NamingConvention | undefined;
 }): (collectionName: string) => string {
   return (collectionName: string): string => {
     const pluralizedCollectionName = pluralize(collectionName);
@@ -71,6 +71,80 @@ function convertCollectionName(options?: {
       pluralizedCollectionName,
     );
   };
+}
+
+/**
+ * Returns the collection name for a model name, without registering the plugin.
+ *
+ * Use it to name single models, for example in a shared library that must not change the
+ * names of other models. It has no side effects. To name every model of an application,
+ * use {@link MongooseCollectionNamingPlugin} instead.
+ *
+ * @param name - The model name. It must be a non-empty string.
+ * @param namingConvention - The naming convention to use. Defaults to CamelCase.
+ * @returns The pluralized name in the chosen convention.
+ * @throws TypeError if `name` is empty, missing, not a string, or converts to an empty
+ *         string, or if `namingConvention` is neither `undefined` nor a
+ *         {@link NamingConvention} value.
+ *
+ * @example
+ * ```typescript
+ * toCollectionName('BlogPost')                             // returns 'blogPosts'
+ * toCollectionName('BlogPost', NamingConvention.SnakeCase) // returns 'blog_posts'
+ * ```
+ *
+ * @example
+ * ```typescript
+ * // Pass the result as the `collection` option of the schema
+ * const driverProfileSchema = new mongoose.Schema(
+ *   { name: String },
+ *   {
+ *     collection: toCollectionName('DriverProfile', NamingConvention.KebabCase),
+ *   },
+ * );
+ *
+ * const DriverProfile = connection.model('DriverProfile', driverProfileSchema);
+ * // Collection name will be: "driver-profiles"
+ * ```
+ *
+ * @remarks
+ * - Passing the result as the collection argument of `connection.model()` is not
+ *   recommended. Mongoose then skips its check for an existing model and ignores the
+ *   `collection` option of the schema.
+ * - Do not use a schema with a computed `collection` for models with different names. They
+ *   would share a collection.
+ * - Discriminators use the collection of their base schema, so set the option there.
+ * - With the plugin, Mongoose keeps the model names `system.profile` and `system.indexes`
+ *   unchanged. This function converts them like any other name.
+ */
+export function toCollectionName(
+  name: string,
+  namingConvention?: NamingConvention,
+): string {
+  if (typeof name !== 'string' || name === '') {
+    throw new TypeError('toCollectionName: `name` must be a non-empty string.');
+  }
+
+  // The plugin does not check this: it falls back to camelCase.
+  if (
+    namingConvention !== undefined &&
+    !Object.values(NamingConvention).includes(namingConvention)
+  ) {
+    throw new TypeError(
+      'toCollectionName: `namingConvention` must be a NamingConvention value.',
+    );
+  }
+
+  const collectionName = convertCollectionName({ namingConvention })(name);
+
+  // Mongoose ignores an empty `collection` and uses its own name instead.
+  if (collectionName === '') {
+    throw new TypeError(
+      'toCollectionName: `name` must convert to a non-empty collection name.',
+    );
+  }
+
+  return collectionName;
 }
 
 /**
@@ -147,6 +221,7 @@ function convertCollectionName(options?: {
  * - Each instance needs its own schema, or a clone made before the schema is first used.
  * - Registering on individual schemas is not supported.
  * - If you explicitly set a collection name in your schema options, this plugin will not override it.
+ * - To name models without changing a Mongoose instance, use {@link toCollectionName}.
  * - The plugin uses the `pluralize` library for automatic pluralization of collection names.
  *
  * @see {@link NamingConvention} for available naming conventions
