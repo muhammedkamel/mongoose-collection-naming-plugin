@@ -12,6 +12,7 @@ import { MongoMemoryServer } from 'mongodb-memory-server';
 import {
   MongooseCollectionNamingPlugin,
   NamingConvention,
+  toCollectionName,
   toSnakeCase,
 } from '../../dist/index.js';
 
@@ -48,6 +49,9 @@ describe('dist artifact smoke tests', () => {
     expect(typeof MongooseCollectionNamingPlugin).toBe('function');
     expect(NamingConvention.SnakeCase).toBe('SnakeCase');
     expect(toSnakeCase('BlogPost')).toBe('blog_post');
+    expect(toCollectionName('BlogPost', NamingConvention.SnakeCase)).toBe(
+      'blog_posts',
+    );
   });
 
   it('names collections in snake_case via built dist plugin', async () => {
