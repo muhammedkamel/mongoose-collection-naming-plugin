@@ -142,6 +142,8 @@ function convertCollectionName(options?: {
  *   changes instead.
  * - A schema already used on a connection without the plugin may miss the convention. Pass
  *   `schema.clone()` to avoid this.
+ * - Connections created with `useDb()` do not inherit the plugin. Register it globally, or on
+ *   the original connection and each `useDb()` connection before defining any models.
  * - Each instance needs its own schema, or a clone made before the schema is first used.
  * - Registering on individual schemas is not supported.
  * - If you explicitly set a collection name in your schema options, this plugin will not override it.

@@ -351,6 +351,35 @@ This is supported within these limits:
 - **Schemas already used without the plugin**: A schema already used on a connection without the plugin may miss the convention. Pass `schema.clone()` to avoid this.
 - **Separate instances**: On a connection of a separate instance, pass that instance as the `mongoose` option. See [Separate Mongoose instances](#separate-mongoose-instances).
 
+#### Connections created with `useDb()`
+
+Mongoose doesn't copy a connection's plugins to the connections that `useDb()` returns. If only the original connection registers the plugin, the collection names on both can depend on which models are defined first.
+
+Either [register the plugin globally](#correct-usage-global-plugin), or register it on the original connection and on each `useDb()` connection:
+
+```typescript
+import mongoose from 'mongoose';
+import { MongooseCollectionNamingPlugin, NamingConvention } from 'mongoose-collection-naming-plugin';
+
+const options = { namingConvention: NamingConvention.KebabCase };
+
+const mainDB = mongoose.createConnection('mongodb://localhost:27017/main');
+const tenantDB = mainDB.useDb('tenant_a');
+
+// Register on both before defining any models
+mainDB.plugin(MongooseCollectionNamingPlugin, options);
+tenantDB.plugin(MongooseCollectionNamingPlugin, options);
+
+const BlogPost = tenantDB.model('BlogPost', blogPostSchema); // → blog-posts
+```
+
+The limits above apply here too. Also keep these in mind:
+
+- **Shared schemas**: Register the plugin on each connection before defining its models. If a connection without the plugin uses a shared schema first, that schema may miss the convention on every connection.
+- **Repeated calls**: Each `useDb()` call returns a new connection that needs the plugin. With `useCache: true`, Mongoose returns the same connection for the same database, so register the plugin on it only once.
+
+> **⚠️ Warning**: In an existing application, this can change collection names, for example from `blogposts` to `blog-posts`. The plugin doesn't rename collections or move data, so check your existing collections first.
+
 ### Separate Mongoose instances
 
 The plugin changes the default Mongoose instance unless you pass another one as the `mongoose` option. The option is required for any instance other than the default, and must be the instance you register the plugin on:
