@@ -1,5 +1,25 @@
 # Changelog
 
+## [2.2.0](https://github.com/muhammedkamel/mongoose-collection-naming-plugin/compare/v2.1.1...v2.2.0) (2026-12-28)
+
+
+### ✨ Features
+
+* **plugin:** export toCollectionName to name models without the plugin ([#143](https://github.com/muhammedkamel/mongoose-collection-naming-plugin/issues/143)) ([2bcfdd8](https://github.com/muhammedkamel/mongoose-collection-naming-plugin/commit/2bcfdd8cc1f94a6332e742d8bb9282e6cc9306e4)), refs [#137](https://github.com/muhammedkamel/mongoose-collection-naming-plugin/issues/137)
+
+
+### 📝 Documentation
+
+* **plugin:** explain registration on useDb() connections ([#140](https://github.com/muhammedkamel/mongoose-collection-naming-plugin/issues/140)) ([ef69af7](https://github.com/muhammedkamel/mongoose-collection-naming-plugin/commit/ef69af7d1af6c0ebc69062124b54a0f30a101467)), refs [#138](https://github.com/muhammedkamel/mongoose-collection-naming-plugin/issues/138)
+* **readme:** remove redundant content and tighten wording ([#142](https://github.com/muhammedkamel/mongoose-collection-naming-plugin/issues/142)) ([472a24a](https://github.com/muhammedkamel/mongoose-collection-naming-plugin/commit/472a24a2316b79b746472db29efb7fcdb2674083))
+* **readme:** shorten the README and focus it on the package ([#141](https://github.com/muhammedkamel/mongoose-collection-naming-plugin/issues/141)) ([e70deae](https://github.com/muhammedkamel/mongoose-collection-naming-plugin/commit/e70deae3867cdc786aa40837d283f4b04400b4fe)), refs [#138](https://github.com/muhammedkamel/mongoose-collection-naming-plugin/issues/138)
+
+
+### 🧹 Chores
+
+* **commitlint:** remove the sign-off requirement ([#133](https://github.com/muhammedkamel/mongoose-collection-naming-plugin/issues/133)) ([4da3230](https://github.com/muhammedkamel/mongoose-collection-naming-plugin/commit/4da323026d064fabe95d4b63984b9a73dc880e81))
+* **openspec:** archive isolate-npm-publish ([#132](https://github.com/muhammedkamel/mongoose-collection-naming-plugin/issues/132)) ([c7d3276](https://github.com/muhammedkamel/mongoose-collection-naming-plugin/commit/c7d327693ceca01b10c450bb7e6a7a83f4aed32b))
+
 ## [2.1.1](https://github.com/muhammedkamel/mongoose-collection-naming-plugin/compare/v2.1.0...v2.1.1) (2026-12-27)
 
 
