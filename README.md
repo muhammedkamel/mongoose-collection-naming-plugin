@@ -4,7 +4,6 @@
 </p>
 
 ![CI](https://github.com/muhammedkamel/mongoose-collection-naming-plugin/actions/workflows/ci.yml/badge.svg)
-![release](https://github.com/muhammedkamel/mongoose-collection-naming-plugin/workflows/release/badge.svg)
 [![npm version](https://badge.fury.io/js/mongoose-collection-naming-plugin.svg)](https://badge.fury.io/js/mongoose-collection-naming-plugin)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
@@ -18,11 +17,9 @@ By default, Mongoose stores the model `BlogPost` in a collection named `blogpost
 
 ```sh
 npm install mongoose-collection-naming-plugin
-# or: yarn add mongoose-collection-naming-plugin
-# or: pnpm add mongoose-collection-naming-plugin
 ```
 
-Mongoose is a peer dependency. See [Requirements](#-requirements) for supported versions.
+Mongoose is a peer dependency. See [Requirements](#requirements) for supported versions.
 
 ## Quick Start
 
@@ -176,15 +173,13 @@ Keep these in mind:
 
 - **One schema per instance**: Give each instance its own schema, or a `schema.clone()` made before the schema is first used. A schema already used on another instance may miss the convention.
 - **Missing or misspelled option**: If you leave out `mongoose` or misspell it, the plugin changes the default instance instead, without an error. Adding the option later can change collection names on both instances.
-- **Invalid value**: A value without a `pluralize` function, such as a connection or `null`, throws a `TypeError` when you define a model from an unused schema. Fix the option instead of catching the error: a retry with the same schema may not throw, and the model then gets Mongoose's own name.
+- **Invalid value**: A value without a `pluralize` function, such as a connection or `null`, throws a `TypeError` when you define a model from an unused schema. Fix the option instead of catching the error: a retry with the same schema may silently use Mongoose's own name.
 
-## 🔧 Troubleshooting
+## Troubleshooting
 
-### Collections not being renamed
+### A model doesn't get the expected name
 
-The plugin sets the names that models use. It never renames existing collections.
-
-If a model doesn't get the expected name, it was probably defined before the plugin was registered. With ES modules this is easy to miss, because imports run before the rest of the file. Register the plugin in its own file, and import that file first:
+The model was probably defined before the plugin was registered. With ES modules this is easy to miss, because imports run before the rest of the file. Register the plugin in its own file, and import that file first:
 
 ```typescript
 // main.ts
@@ -192,16 +187,12 @@ import './register-plugin.js'; // calls mongoose.plugin(...)
 import './models/blog-post.js'; // calls mongoose.model(...)
 ```
 
-### Mixed naming conventions not working
-
-This is by design: one Mongoose instance uses one convention. See [Rules](#rules) for the alternatives.
-
-## 📋 Requirements
+## Requirements
 
 - Node.js >= 22.x (CI tests Node.js 22, 24, and 26)
 - Mongoose >= 6.x (CI tests the latest Mongoose 6, 7, 8, and 9)
 
-## 🤝 Contributing
+## Contributing
 
 Contributions are welcome. For major changes, please open an issue first to discuss what you would like to change. For questions and bugs, use [GitHub issues](https://github.com/muhammedkamel/mongoose-collection-naming-plugin/issues).
 
@@ -209,6 +200,6 @@ Contributions are welcome. For major changes, please open an issue first to disc
   <img src="https://contrib.rocks/image?repo=muhammedkamel/mongoose-collection-naming-plugin" alt="Contributors" />
 </a>
 
-## 📄 License
+## License
 
 [MIT](LICENSE) © Mohamed Kamel
