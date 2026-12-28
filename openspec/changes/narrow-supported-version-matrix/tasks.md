@@ -9,7 +9,7 @@
 
 - [ ] 2.1 Change `peerDependencies.mongoose` in `package.json` to `^7.0.0 || ^8.0.0 || ^9.0.0`. Verify that `node -p "require('./package.json').peerDependencies.mongoose"` prints that range.
 - [ ] 2.2 Run `npm install --package-lock-only --ignore-scripts` to update the lockfile's root entry. Verify that `git diff package-lock.json` changes only the peer range and removes unused entries such as `@types/semver`, with no version changes, and that `npm ci` succeeds.
-- [ ] 2.3 Update `README.md`: set the Mongoose requirement to 7.x, 8.x, or 9.x, and add an "Upgrading from Mongoose 6" note to the Migration Guide. The note says to upgrade Mongoose first or stay on the current major of this package, and that the upgrade does not rename collections. Verify that `grep -n "Mongoose >= 6" README.md` prints nothing and the note is present.
+- [ ] 2.3 Update `README.md`: set the Mongoose requirement to 7.x, 8.x, or 9.x, and add an "Upgrading from Mongoose 6" note under "Requirements". The note says to upgrade Mongoose first or stay on the current major of this package, and that the upgrade does not rename collections. Verify that `grep -n "Mongoose >= 6" README.md` prints nothing and the note is present.
 - [ ] 2.4 Update the supported runtimes line in `AGENTS.md` from Mongoose `>=6` to `^7 || ^8 || ^9`. Verify with `grep -n "Supported runtimes" -A 1 AGENTS.md`.
 - [ ] 2.5 Run `npm pack`, then install the tarball with npm in temporary projects that already depend on Mongoose 6, 7, 8, and 9. Verify that Mongoose 6 fails with `ERESOLVE` and that the other three succeed.
 
