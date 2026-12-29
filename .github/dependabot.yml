@@ -9,11 +9,21 @@ updates:
       timezone: "UTC"
     open-pull-requests-limit: 10
     groups:
+      # The packages in each of the next two groups require each other's exact version,
+      # so update them together, majors included.
+      vitest:
+        patterns:
+          - "vitest"
+          - "@vitest/*"
+      # Keep this above dev-dependencies: "typescript*" there also matches
+      # typescript-eslint, and a package joins the first group it matches.
+      typescript-eslint:
+        patterns:
+          - "typescript-eslint"
+          - "@typescript-eslint/*"
       dev-dependencies:
         patterns:
           - "@types/*"
-          - "@typescript-eslint/*"
-          - "@vitest/*"
           - "@rollup/*"
           - "@stylistic/*"
           - "@commitlint/*"
@@ -26,7 +36,6 @@ updates:
           - "rollup*"
           - "ts-*"
           - "typescript*"
-          - "vitest*"
           - "mongodb-memory-server"
           - "conventional-changelog-*"
         dependency-type: "development"
