@@ -83,7 +83,10 @@ succeeded on 7.0.0, 8.0.0, 9.0.0, and the latest 7, 8, and 9.
 
 1. Archive `test-supported-version-matrix`.
 2. Release any pending non-breaking changes, so that Mongoose 6 users get them.
-3. On or after 2027-02-01, merge this change marked as breaking, so that release-please
-   proposes a major release.
-4. To roll back, restore the `>=6.0.0` range and the Mongoose 6 CI legs in a new
+3. On or after 2027-02-01, merge this change and `reject-invalid-plugin-input`, both
+   marked as breaking, so that release-please proposes a major release. The order does not
+   matter.
+4. Merge the release-please pull request only after both are in, so that they share one
+   major release.
+5. To roll back, restore the `>=6.0.0` range and the Mongoose 6 CI legs in a new
    release. No data is affected.
