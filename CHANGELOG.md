@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.2.1](https://github.com/muhammedkamel/mongoose-collection-naming-plugin/compare/v2.2.0...v2.2.1) (2026-12-29)
+
+
+### 🧹 Chores
+
+* **deps-dev:** bump @stylistic/eslint-plugin from 5.10.0 to 6.1.1 ([#153](https://github.com/muhammedkamel/mongoose-collection-naming-plugin/issues/153)) ([4da6fc3](https://github.com/muhammedkamel/mongoose-collection-naming-plugin/commit/4da6fc3fa74fb686df9379ce4cbda26e1e6a1126))
+* **deps-dev:** bump eslint-plugin-security from 3.0.1 to 4.2.1 ([#103](https://github.com/muhammedkamel/mongoose-collection-naming-plugin/issues/103)) ([a3c7d37](https://github.com/muhammedkamel/mongoose-collection-naming-plugin/commit/a3c7d37a439430b6d0a143ef715555fcde1ab213))
+* **deps-dev:** bump mongoose from 8.24.5 to 8.24.15 ([#122](https://github.com/muhammedkamel/mongoose-collection-naming-plugin/issues/122)) ([6f21e0d](https://github.com/muhammedkamel/mongoose-collection-naming-plugin/commit/6f21e0d3bbca161f0a932229c83910f90a3def65))
+* **deps-dev:** bump the vitest group with 2 updates ([#151](https://github.com/muhammedkamel/mongoose-collection-naming-plugin/issues/151)) ([827e7cf](https://github.com/muhammedkamel/mongoose-collection-naming-plugin/commit/827e7cf8ca5469d0cde6ba00284c3ca12b6a6686))
+* **openspec:** archive export-collection-name-function ([#144](https://github.com/muhammedkamel/mongoose-collection-naming-plugin/issues/144)) ([26cf278](https://github.com/muhammedkamel/mongoose-collection-naming-plugin/commit/26cf2783e3ee8f2c0411bb6dfed716606b42e6e9))
+* **openspec:** archive move-cjs-check-to-vitest ([#147](https://github.com/muhammedkamel/mongoose-collection-naming-plugin/issues/147)) ([0cbe177](https://github.com/muhammedkamel/mongoose-collection-naming-plugin/commit/0cbe177657bd447f45b497611e0f08c24c8a3b70)), refs [#146](https://github.com/muhammedkamel/mongoose-collection-naming-plugin/issues/146)
+* **openspec:** propose reject-invalid-plugin-input ([#148](https://github.com/muhammedkamel/mongoose-collection-naming-plugin/issues/148)) ([5da2945](https://github.com/muhammedkamel/mongoose-collection-naming-plugin/commit/5da294580514d6fb0d35efd0d0789b6eea61a9b0))
+
 ## [2.2.0](https://github.com/muhammedkamel/mongoose-collection-naming-plugin/compare/v2.1.1...v2.2.0) (2026-12-28)
 
 
