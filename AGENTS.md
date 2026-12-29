@@ -24,7 +24,7 @@ npm run typecheck      # tsc --noEmit; run npm run build first, test/dist import
 npm run lint           # eslint + prettier checks (no writes)
 npm run lint:fix       # apply lint/format fixes
 npm run format         # prettier --write lib/ test/
-npm run verify         # full gate: lint + tests + build + type check + dist tests + CJS smoke + npm pack dry-run
+npm run verify         # full gate: lint + tests + build + type check + dist tests + npm pack dry-run
 ```
 
 `npm run verify` is the definition of done. CI runs lint once, then
@@ -39,7 +39,7 @@ latest Mongoose 6, 7, 8, and 9.
 - `test/unit/` — pure-function tests (no Mongoose).
 - `test/integration/` — plugin behavior on Mongoose; uses `mongodb-memory-server`
   where a database is needed.
-- `test/dist/` — imports the built `dist/` artifacts directly.
+- `test/dist/` — tests the built `dist/` files, by path and by package name.
 - `dist/` — **generated**. Never edit by hand; it is rebuilt by `npm run build`.
 - `openspec/` — spec-driven-development artifacts (see below).
 
