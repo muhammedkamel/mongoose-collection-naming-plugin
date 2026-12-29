@@ -21,6 +21,10 @@ Mongoose 7, 8, and 9 are still maintained upstream, so they stay supported.
 **Do not merge before 2027-02-01.** `test-supported-version-matrix` must be merged
 and archived first: it creates the CI matrix and the spec that this change modifies.
 
+**Release this together with `reject-invalid-plugin-input`**, in the same major release.
+That change makes the plugin reject invalid input, which is also breaking. Users then get
+one breaking release instead of two.
+
 ## Capabilities
 
 ### New Capabilities

@@ -26,5 +26,6 @@
 ## Workflow follow-up
 
 - On the pull request, confirm that 9 `verify` legs run and that none uses Mongoose 6.
-- Merge as a breaking change so that release-please proposes a major release. Confirm that its notes mention dropping Mongoose 6.
+- Release this in the same major release as `reject-invalid-plugin-input`. Merge both as breaking changes before merging the release-please pull request.
+- Confirm that release-please proposes one major release and that its notes mention both dropping Mongoose 6 and the plugin rejecting invalid input.
 - Archive this change after the release, with maintainer approval.
