@@ -31,7 +31,8 @@ one must not either. Users then get one breaking release instead of two.
 
 ### Modified Capabilities
 - `collection-naming`: The plugin rejects an unknown convention and a model name that
-  converts to an empty string.
+  converts to an empty string. The existing scenario for an empty model name on a selected
+  instance now compares with the default instance with the plugin registered.
 - `name-conversion`: The comparison with the plugin changes, because both now reject the
   same invalid input.
 

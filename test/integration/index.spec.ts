@@ -341,8 +341,8 @@ describe('MongooseCollectionNamingPlugin', () => {
   });
 
   describe('Selected Instance', () => {
-    // Mongoose 6 and 7 throw for an empty name only on an open connection, so
-    // both connections stay unopened.
+    // The plugin throws for an empty name on Mongoose 6 and 7, and Mongoose
+    // itself on 8 and 9. No server is needed, so both connections stay unopened.
     function defineEmptyModel(connection: mongoose.Connection): string {
       const schema = new mongoose.Schema(
         { title: String },

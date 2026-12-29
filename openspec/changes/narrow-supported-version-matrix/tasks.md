@@ -16,6 +16,7 @@
 ## 3. Remove Mongoose 6 from CI
 
 - [ ] 3.1 Set the `verify` matrix in `.github/workflows/ci.yml` to `mongoose: [7, 8, 9]`, and remove Mongoose 6 from the CI descriptions in `README.md`, `AGENTS.md`, and `CONTEXT.md`. Verify that `git diff .github/workflows/ci.yml` changes only that line and that `grep -n "Mongoose 6" README.md AGENTS.md CONTEXT.md` prints only the upgrade note.
+- [ ] 3.2 Update the comments in `test/` that describe Mongoose 6, so that they describe only the supported majors. Change no test. Verify that `grep -rn "Mongoose 6" test` prints nothing and that `npm test` passes.
 
 ## 4. Integration checks
 

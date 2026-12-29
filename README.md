@@ -77,10 +77,10 @@ Each capital letter starts a new word, so for acronyms prefer model names like `
 
 Pass it to `mongoose.plugin()` with these options, both optional:
 
-| Option             | Type                                   | Default                      | Description                                                                                         |
-| ------------------ | -------------------------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------- |
-| `namingConvention` | `NamingConvention`                     | `NamingConvention.CamelCase` | The convention for collection names: `CamelCase`, `SnakeCase`, `KebabCase` or `PascalCase`          |
-| `mongoose`         | `Pick<mongoose.Mongoose, 'pluralize'>` | The default instance         | The Mongoose instance to change. Required for any [separate instance](#separate-mongoose-instances) |
+| Option             | Type                                   | Default                      | Description                                                                                                                                                                                                                |
+| ------------------ | -------------------------------------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `namingConvention` | `NamingConvention`                     | `NamingConvention.CamelCase` | The convention for collection names: `CamelCase`, `SnakeCase`, `KebabCase` or `PascalCase`. Any other value throws a `TypeError` when you define a model, unless the schema or the `model()` call sets the collection name |
+| `mongoose`         | `Pick<mongoose.Mongoose, 'pluralize'>` | The default instance         | The Mongoose instance to change. Required for any [separate instance](#separate-mongoose-instances)                                                                                                                        |
 
 ### `toCollectionName`
 
@@ -129,7 +129,7 @@ This has some limits:
 
 - **Same convention**: All connections of one instance that register the plugin must use the same convention.
 - **Not combined with global registration**: On one instance, register the plugin globally or on its connections, not both.
-- **Connections without the plugin**: Their models may also get the convention, because Mongoose shares the naming setting across the instance.
+- **Connections without the plugin**: Their models may also get the convention, because Mongoose shares the naming setting across the instance. For the same reason, an unknown convention can make them throw a `TypeError` too.
 - **Shared schemas**: If a connection without the plugin uses a schema first, that schema may miss the convention on every connection. Pass `schema.clone()` to avoid this.
 
 #### Connections created with `useDb()`
@@ -221,6 +221,19 @@ The model was probably defined before the plugin was registered. With ES modules
 import './register-plugin.js'; // calls mongoose.plugin(...)
 import './models/blog-post.js'; // calls mongoose.model(...)
 ```
+
+## Upgrading from 2.x
+
+The plugin now throws a `TypeError` where 2.x silently chose a collection name.
+
+**Unknown convention.** 2.x used `CamelCase` for a value that isn't a `NamingConvention`, such as `'kebab-case'` instead of `NamingConvention.KebabCase`. The model `BlogPost` was therefore stored in `blogPosts`.
+
+- **To keep your current collections**, pass `NamingConvention.CamelCase` or remove the option.
+- **To switch to another convention**, rename the collections in MongoDB first. With `NamingConvention.KebabCase`, `BlogPost` uses `blog-posts`, which may be an empty collection.
+
+**Empty collection name.** 2.x gave a model an empty collection name if its own name converts to an empty string, such as a single non-breaking space. Rename the model or set `collection` on its schema.
+
+Neither error affects models whose schema or `model()` call sets the collection name.
 
 ## Requirements
 

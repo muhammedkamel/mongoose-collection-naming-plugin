@@ -153,6 +153,34 @@ describe('toCollectionName', () => {
     });
   });
 
+  describe('Invalid input compared with the plugin', () => {
+    it('should throw as the plugin does for an unknown convention', () => {
+      const instance = new mongoose.Mongoose();
+
+      instance.plugin(MongooseCollectionNamingPlugin, {
+        namingConvention: 'kebab-case',
+        mongoose: instance,
+      });
+
+      expect(() => instance.model('BlogPost', createSchema())).toThrow(
+        TypeError,
+      );
+      // @ts-expect-error The convention must be a NamingConvention value.
+      expect(() => toCollectionName('BlogPost', 'kebab-case')).toThrow(
+        TypeError,
+      );
+    });
+
+    it('should throw as the plugin does for a name that converts to an empty string', () => {
+      const instance = new mongoose.Mongoose();
+
+      instance.plugin(MongooseCollectionNamingPlugin, { mongoose: instance });
+
+      expect(() => instance.model('\u00a0', createSchema())).toThrow(TypeError);
+      expect(() => toCollectionName('\u00a0')).toThrow(TypeError);
+    });
+  });
+
   describe('Effect on other models', () => {
     it('should not change the naming setting of the default instance', () => {
       const setting = mongoose.pluralize();
