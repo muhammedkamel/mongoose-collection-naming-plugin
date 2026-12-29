@@ -20,7 +20,7 @@ The check itself is needed, because `test/dist/dist.spec.ts` loads only the ESM 
   - the plugin names a collection on the default Mongoose instance.
 - Remove the `verify:cjs` script and its step in `verify:build`. `test:dist` already
   runs there after the build and picks up the new file.
-- Update the `npm run verify` description in `AGENTS.md`.
+- Update the `npm run verify` and `test/dist/` descriptions in `AGENTS.md`.
 
 ## Capabilities
 
@@ -35,7 +35,7 @@ The check itself is needed, because `test/dist/dist.spec.ts` loads only the ESM 
 
 - `test/dist/cjs.spec.ts`: new.
 - `package.json`: `verify:cjs` removed, `verify:build` shortened.
-- `AGENTS.md`: one line under "Commands".
+- `AGENTS.md`: one line under "Commands" and one under "Layout".
 - No new dependency.
 
 **Semver impact: patch.** Only tests and tooling change, so this needs no release of its
