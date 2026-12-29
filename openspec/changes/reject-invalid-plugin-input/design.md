@@ -124,7 +124,8 @@ MongoDB collections first. That is a manual step that affects data.
 
 1. Release any pending non-breaking changes first.
 2. On or after 2027-02-01, merge this change and `narrow-supported-version-matrix`, both
-   marked as breaking. The order does not matter: the trial passed on Mongoose 6 to 9.
+   marked as breaking. Merge this change first, because task 3.2 of the other change updates
+   a test comment that this one adds.
 3. Merge the release-please pull request only after both are in, so that they share one
    major release.
 4. If the date of the other change moves, this one waits for it.

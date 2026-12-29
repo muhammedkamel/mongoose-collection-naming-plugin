@@ -53,6 +53,22 @@ function getCaseConverter(namingConvention?: NamingConvention): CaseConverter {
 }
 
 /**
+ * Tells whether a convention can be used: a {@link NamingConvention} value, or `undefined`
+ * for the default.
+ *
+ * @param namingConvention - The value to check. JavaScript callers can pass anything, and
+ *                           Mongoose does not type plugin options.
+ * @returns `true` if the convention can be used.
+ * @internal
+ */
+function isSupportedConvention(namingConvention: unknown): boolean {
+  return (
+    namingConvention === undefined ||
+    Object.values<unknown>(NamingConvention).includes(namingConvention)
+  );
+}
+
+/**
  * Creates a collection name converter function that pluralizes and converts names
  * according to the specified naming convention.
  *
@@ -70,6 +86,41 @@ function convertCollectionName(options?: {
     return getCaseConverter(options?.namingConvention)(
       pluralizedCollectionName,
     );
+  };
+}
+
+/**
+ * Creates the naming function that the plugin sets on a Mongoose instance.
+ *
+ * It checks its input on every call. Mongoose does not run a global plugin again for a
+ * schema after an error, so an error thrown by the plugin itself could be skipped.
+ *
+ * @param options - The options of the plugin.
+ * @param options.namingConvention - The naming convention to apply. Defaults to CamelCase.
+ * @returns A function that takes a model name and returns its collection name.
+ * @internal
+ */
+function createPluginNaming(options?: {
+  namingConvention?: NamingConvention | undefined;
+}): (modelName: string) => string {
+  const convert = convertCollectionName(options);
+
+  return (modelName: string): string => {
+    if (!isSupportedConvention(options?.namingConvention)) {
+      throw new TypeError(
+        'MongooseCollectionNamingPlugin: the `namingConvention` option must be a NamingConvention value. Earlier versions used CamelCase instead: pass NamingConvention.CamelCase to keep those collection names.',
+      );
+    }
+
+    const collectionName = convert(modelName);
+
+    if (collectionName === '') {
+      throw new TypeError(
+        'MongooseCollectionNamingPlugin: the model name must convert to a non-empty collection name. Rename the model or set `collection` on its schema.',
+      );
+    }
+
+    return collectionName;
   };
 }
 
@@ -125,11 +176,7 @@ export function toCollectionName(
     throw new TypeError('toCollectionName: `name` must be a non-empty string.');
   }
 
-  // The plugin does not check this: it falls back to camelCase.
-  if (
-    namingConvention !== undefined &&
-    !Object.values(NamingConvention).includes(namingConvention)
-  ) {
+  if (!isSupportedConvention(namingConvention)) {
     throw new TypeError(
       'toCollectionName: `namingConvention` must be a NamingConvention value.',
     );
@@ -166,6 +213,8 @@ export function toCollectionName(
  *                            the default instance. It must be the instance the plugin is
  *                            registered on (or the instance of that connection), and is
  *                            required for any instance other than the default.
+ * @throws TypeError if `options.mongoose` has no `pluralize` function. The naming function
+ *         that the plugin sets also throws a TypeError, as described in the remarks.
  *
  * @example
  * ```typescript
@@ -212,6 +261,11 @@ export function toCollectionName(
  * - For each database that needs a different convention, use a separate instance.
  * - A `mongoose` value without a `pluralize` function, such as a connection or `null`,
  *   throws a `TypeError` when a model is defined from a schema that has not been used yet.
+ * - A `namingConvention` that is neither `undefined` nor a {@link NamingConvention} value
+ *   throws a `TypeError` each time a model without an explicit `collection` is defined. Once
+ *   the plugin has run, this also affects connections of the instance that do not register it.
+ * - A model name that converts to an empty string, such as a single non-breaking space, also
+ *   throws a `TypeError`. Rename the model or set `collection` on its schema.
  * - A misspelled option name (such as `mongose`) is not detected, and the default instance
  *   changes instead.
  * - A schema already used on a connection without the plugin may miss the convention. Pass
@@ -242,5 +296,5 @@ export function MongooseCollectionNamingPlugin(
     );
   }
 
-  target.pluralize(convertCollectionName(options));
+  target.pluralize(createPluginNaming(options));
 }

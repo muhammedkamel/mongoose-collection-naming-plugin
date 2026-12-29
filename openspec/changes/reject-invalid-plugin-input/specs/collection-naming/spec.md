@@ -42,3 +42,44 @@ throw a `TypeError`.
 #### Scenario: Explicit collection with a name that converts to an empty string
 - **WHEN** the plugin is registered, and a model whose name is only a non-breaking space is defined from a schema that sets `collection` to `My_Items`
 - **THEN** its collection is `My_Items`
+
+## MODIFIED Requirements
+
+### Requirement: Registration on a selected Mongoose instance
+When the plugin is registered on a Mongoose instance, or on connections of that
+instance, and its options select that instance, models defined afterwards SHALL use the
+chosen convention. The instance uses one registration level and one convention. This
+does not cover a model whose schema was already used on another instance or on a
+connection without the plugin.
+
+#### Scenario: Default convention on a selected instance
+- **WHEN** the plugin is registered on a separate Mongoose instance with only that instance selected and the model `BlogPost` is defined on it
+- **THEN** its collection is `blogPosts`
+
+#### Scenario: Selected convention on a selected instance
+- **WHEN** the plugin is registered on a separate Mongoose instance with that instance selected and the kebab-case convention, and the model `BlogPost` is defined on it
+- **THEN** its collection is `blog-posts`
+
+#### Scenario: Connection of a selected instance
+- **WHEN** the plugin is registered on a connection of a separate Mongoose instance with that instance selected and the kebab-case convention, and the model `BlogPost` is defined on the connection
+- **THEN** its collection is `blog-posts`
+
+#### Scenario: Model on a connection of an instance that registers the plugin
+- **WHEN** the plugin is registered on a separate Mongoose instance with that instance selected and the kebab-case convention, and the model `BlogPost` is defined on a connection of that instance
+- **THEN** its collection is `blog-posts`
+
+#### Scenario: Schema shared by connections of a selected instance
+- **WHEN** the plugin is registered on two connections of a separate Mongoose instance with that instance selected and the kebab-case convention, and the model `BlogPost` is defined on both from the same schema
+- **THEN** its collection is `blog-posts` on both connections
+
+#### Scenario: Explicit collection on a selected instance
+- **WHEN** the plugin is registered with a separate Mongoose instance selected and a schema on it sets `collection` to `My_Items`
+- **THEN** the collection is `My_Items`
+
+#### Scenario: Model name with separators on a selected instance
+- **WHEN** the plugin is registered on a separate Mongoose instance with only that instance selected and the model `user_profile` is defined on it
+- **THEN** its collection is `userProfiles`
+
+#### Scenario: Empty model name on a selected instance
+- **WHEN** the plugin is registered with a separate Mongoose instance selected and a model with an empty name is defined on it
+- **THEN** the outcome is the same as on the default instance with the plugin registered, the same Mongoose version and the same connection state

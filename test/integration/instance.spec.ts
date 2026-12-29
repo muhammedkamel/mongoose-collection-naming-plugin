@@ -21,10 +21,10 @@ describe('MongooseCollectionNamingPlugin on a selected instance', () => {
     return connection;
   }
 
-  function createSchema() {
+  function createSchema(options: { collection?: string } = {}) {
     return new mongoose.Schema(
       { title: String },
-      { autoCreate: false, autoIndex: false },
+      { autoCreate: false, autoIndex: false, ...options },
     );
   }
 
@@ -157,18 +157,135 @@ describe('MongooseCollectionNamingPlugin on a selected instance', () => {
 
       expect(UserProfile.collection.name).toBe('userProfiles');
     });
+  });
 
-    it('should fall back to camelCase for an unknown convention', () => {
+  describe('Unknown convention', () => {
+    const conventionError = new TypeError(
+      'MongooseCollectionNamingPlugin: the `namingConvention` option must be a NamingConvention value. Earlier versions used CamelCase instead: pass NamingConvention.CamelCase to keep those collection names.',
+    );
+
+    function createInstance(namingConvention: unknown): mongoose.Mongoose {
       const instance = new mongoose.Mongoose();
 
       instance.plugin(MongooseCollectionNamingPlugin, {
+        namingConvention,
+        mongoose: instance,
+      });
+
+      return instance;
+    }
+
+    it('should throw for a misspelled convention', () => {
+      const instance = createInstance('kebab-case');
+
+      expect(() => instance.model('BlogPost', createSchema())).toThrow(
+        conventionError,
+      );
+    });
+
+    it('should throw when null is given as the convention', () => {
+      const instance = createInstance(null);
+
+      expect(() => instance.model('BlogPost', createSchema())).toThrow(
+        conventionError,
+      );
+    });
+
+    it('should use camelCase when the convention is undefined', () => {
+      const BlogPost = createInstance(undefined).model(
+        'BlogPost',
+        createSchema(),
+      );
+
+      expect(BlogPost.collection.name).toBe('blogPosts');
+    });
+
+    // Mongoose does not run the plugin again for a schema after an error.
+    it('should throw again when the model is defined again from the same schema', () => {
+      const instance = createInstance('kebab-case');
+      const schema = createSchema();
+      const define = () => instance.model('BlogPost', schema);
+
+      expect(define).toThrow(conventionError);
+      expect(define).toThrow(conventionError);
+    });
+
+    it('should also throw on a connection without the plugin once the plugin has run', () => {
+      const instance = new mongoose.Mongoose();
+      const withPlugin = createConnection(instance);
+      const withoutPlugin = createConnection(instance);
+
+      withPlugin.plugin(MongooseCollectionNamingPlugin, {
         namingConvention: 'kebab-case',
         mongoose: instance,
       });
 
-      const BlogPost = instance.model('BlogPost', createSchema());
+      const EarlyEntry = withoutPlugin.model('EarlyEntry', createSchema());
 
-      expect(BlogPost.collection.name).toBe('blogPosts');
+      expect(EarlyEntry.collection.name).toBe('earlyentries');
+      expect(() => withPlugin.model('BlogPost', createSchema())).toThrow(
+        conventionError,
+      );
+      expect(() => withoutPlugin.model('AuditEntry', createSchema())).toThrow(
+        conventionError,
+      );
+    });
+
+    it('should keep an explicit collection name', () => {
+      const Item = createInstance('kebab-case').model(
+        'Item',
+        createSchema({ collection: 'My_Items' }),
+      );
+
+      expect(Item.collection.name).toBe('My_Items');
+    });
+  });
+
+  describe('Name that converts to an empty string', () => {
+    const nameError = new TypeError(
+      'MongooseCollectionNamingPlugin: the model name must convert to a non-empty collection name. Rename the model or set `collection` on its schema.',
+    );
+
+    // On an open connection, Mongoose 6 and 7 throw for an empty collection name
+    // without the plugin's check, so the connections stay unopened.
+    function createPluginConnection(
+      namingConvention?: NamingConvention,
+    ): mongoose.Connection {
+      const instance = new mongoose.Mongoose();
+
+      instance.plugin(MongooseCollectionNamingPlugin, {
+        namingConvention,
+        mongoose: instance,
+      });
+
+      return createConnection(instance);
+    }
+
+    it.each(Object.values(NamingConvention))(
+      'should throw for a model name that %s converts to an empty string',
+      (namingConvention) => {
+        const connection = createPluginConnection(namingConvention);
+
+        expect(() => connection.model('\u00a0', createSchema())).toThrow(
+          nameError,
+        );
+      },
+    );
+
+    // Mongoose 8 and 9 throw their own error before they ask the plugin.
+    it('should throw for an empty model name', () => {
+      const connection = createPluginConnection();
+
+      expect(() => connection.model('', createSchema())).toThrow(TypeError);
+    });
+
+    it('should keep an explicit collection name', () => {
+      const Item = createPluginConnection().model(
+        '\u00a0',
+        createSchema({ collection: 'My_Items' }),
+      );
+
+      expect(Item.collection.name).toBe('My_Items');
     });
   });
 
